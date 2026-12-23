@@ -708,6 +708,9 @@
       cam.pitch += (cam.targetPitch - cam.pitch) * 0.16;
       cam.dist += (cam.targetDist - cam.dist) * 0.16;
 
+    if (lastTs === 0 || Math.abs(canvas.width - Math.round((canvas.getBoundingClientRect().width || 0) * Math.min(window.devicePixelRatio || 1, 2))) > 4) {
+        resize();
+      }
       const rect = canvas.getBoundingClientRect();
       const vw = rect.width || 640;
       const vh = rect.height || 400;
@@ -719,7 +722,7 @@
 
     // Pointer / touch orbit & pinch-to-zoom
     canvas.addEventListener('pointerdown', (e) => {
-      canvas.setPointerCapture(e.pointerId);
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       isDragging = true;
       autoRotate = false;
