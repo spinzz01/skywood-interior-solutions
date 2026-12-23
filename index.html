@@ -79,15 +79,15 @@
     <section class="hero">
       <div class="hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow">Skywood × Welkin Industries · Noida</p>
-          <h1>Kitchen furniture &amp; <em>modular hardware</em> built for everyday living.</h1>
-          <p class="hero-lead">Shop the full Sector 9 showroom from your phone or laptop—<strong>Welkin</strong> modular kitchen cabinets, satin tall units, Blum-partner hinges, magic corners, SS 304 baskets, rolling shutters, and smart locks.</p>
+          <p class="eyebrow">Skywood × Welkin · Sector 9, Noida</p>
+          <h1>Kitchen furniture &amp; <em>modular hardware</em>, ready to shop.</h1>
+          <p class="hero-lead">Explore 3D kitchen plans, Welkin tall units, Blum-partner fittings, and SS 304 hardware — pickup in Noida or order on WhatsApp.</p>
           <div class="hero-cta">
-            <a href="#shop" class="btn btn-primary">
-              Shop Kitchen Store
+            <a href="#kitchens" class="btn btn-primary">
+              Try 3D Kitchen Planner
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </a>
-            <a href="#kitchens" class="btn btn-outline">Estimate Kitchen Cost</a>
+            <a href="#shop" class="btn btn-outline">Shop 19 Products</a>
           </div>
           <div class="hero-stats">
             <div>
@@ -190,10 +190,62 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <p class="eyebrow">Design &amp; Installation</p>
-            <h2>Modular Kitchen Cost Estimator</h2>
-            <p class="section-sub">Plan your kitchen layout starting from Skywood's listed rate of ₹1,200/sq ft onwards. Get an instant indicative budget and book a site measurement.</p>
+            <p class="eyebrow">3D Studio &amp; Design</p>
+            <h2>Modular Kitchen 3D Planner &amp; Cost Estimator</h2>
+            <p class="section-sub">Tap a layout, drag to spin 360°, switch finishes, or flip on X-Ray to look inside.</p>
           </div>
+        </div>
+
+        <!-- Interactive 3D Kitchen Model Card -->
+        <div class="viewer-3d-card">
+          <div class="viewer-3d-head">
+            <div class="viewer-3d-title">
+              <span class="badge badge-accent">Live 3D</span>
+              <strong id="k3dTitle">L-Shape Kitchen</strong>
+            </div>
+            <div class="viewer-3d-tools">
+              <button type="button" class="tool-pill active" data-3d-view="iso">3D Iso</button>
+              <button type="button" class="tool-pill" data-3d-view="front">Front</button>
+              <button type="button" class="tool-pill" data-3d-view="top">Top</button>
+              <button type="button" class="tool-pill" id="k3dXrayBtn">Open Doors / X-Ray</button>
+              <button type="button" class="tool-pill" id="k3dLightBtn">Evening LED</button>
+              <button type="button" class="tool-pill active" id="k3dSpinBtn">Spin</button>
+              <button type="button" class="tool-pill" id="k3dSaveBtn" title="Save 3D snapshot PNG">Save PNG</button>
+            </div>
+          </div>
+
+          <div class="viewer-3d-stage">
+            <canvas id="kitchen3dCanvas" aria-label="Interactive 3D modular kitchen layout viewer"></canvas>
+            <div class="viewer-3d-swatches" aria-label="Quick finish swatches">
+              <button type="button" class="swatch-btn active" data-3d-finish="laminate" title="Laminate finish">
+                <span class="swatch-dot" style="background:linear-gradient(135deg,#C8A985 50%,#EFEAE1 50%)"></span>
+                <span>Laminate</span>
+              </button>
+              <button type="button" class="swatch-btn" data-3d-finish="acrylic" title="High-Gloss Acrylic finish">
+                <span class="swatch-dot" style="background:linear-gradient(135deg,#F8F6F1 50%,#6A6560 50%)"></span>
+                <span>Acrylic</span>
+              </button>
+              <button type="button" class="swatch-btn" data-3d-finish="pu-veneer" title="PU / Veneer finish">
+                <span class="swatch-dot" style="background:linear-gradient(135deg,#7D583B 50%,#E7DFD3 50%)"></span>
+                <span>PU / Veneer</span>
+              </button>
+            </div>
+            <div class="viewer-3d-hint">Drag to rotate · Pinch / scroll to zoom</div>
+            <div class="viewer-3d-zoom">
+              <button type="button" id="k3dZoomIn" aria-label="Zoom in">+</button>
+              <button type="button" id="k3dZoomOut" aria-label="Zoom out">−</button>
+            </div>
+          </div>
+
+          <div class="viewer-3d-specs" id="k3dSpecs" aria-live="polite"></div>
+        </div>
+
+        <!-- Side-by-Side 3D Plans for All 5 Kitchen Layouts -->
+        <div class="plans-3d-wrap">
+          <div class="plans-3d-head">
+            <span class="material-label" style="margin:0">Compare All 5 Kitchen 3D Plans — Tap Any Layout to Inspect</span>
+          </div>
+          <div class="plans-3d-grid" id="plans3dGrid"></div>
         </div>
 
         <div class="estimator-grid">
@@ -551,6 +603,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="data/products.js"></script>
+  <script src="kitchen3d.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -704,7 +704,91 @@ function openCheckout() {
 /* Modular Kitchen Quote Estimator                                             */
 /* -------------------------------------------------------------------------- */
 
-function renderEstimator() {
+  let kitchen3d = null;
+
+  function render3DSpecs(data) {
+    const specsEl = document.getElementById('k3dSpecs');
+    if (!specsEl || !data) return;
+    const layoutObj = KITCHEN_ESTIMATOR.layouts.find((l) => l.id === data.layout);
+    const titleEl = document.getElementById('k3dTitle');
+    if (titleEl && layoutObj) {
+      titleEl.textContent = `${layoutObj.name} Kitchen · 3D Model`;
+    }
+    specsEl.innerHTML = `
+      <div class="k3d-spec">
+        <div class="k3d-spec-label">Footprint (W × D)</div>
+        <div class="k3d-spec-val">${data.footprintW.toFixed(1)} × ${data.footprintD.toFixed(1)} ft</div>
+      </div>
+      <div class="k3d-spec">
+        <div class="k3d-spec-label">Cabinet Run</div>
+        <div class="k3d-spec-val">${data.totalRunningFt} rft</div>
+      </div>
+      <div class="k3d-spec">
+        <div class="k3d-spec-label">Base / Drawers</div>
+        <div class="k3d-spec-val">${data.baseModules} / ${data.drawerModules}</div>
+      </div>
+      <div class="k3d-spec">
+        <div class="k3d-spec-label">Wall Units</div>
+        <div class="k3d-spec-val">${data.wallModules} units</div>
+      </div>
+      <div class="k3d-spec">
+        <div class="k3d-spec-label">Corner Mechanisms</div>
+        <div class="k3d-spec-val">${data.cornerUnits ? `${data.cornerUnits}× ${data.hasCornerHw ? 'Magic' : 'Carousel'}` : 'None'}</div>
+      </div>
+      <div class="k3d-spec">
+        <div class="k3d-spec-label">Welkin Tall Unit</div>
+        <div class="k3d-spec-val">${data.tallUnits ? `${data.tallUnits}× 7.3 ft` : 'Optional'}</div>
+      </div>
+    `;
+  }
+
+  function renderAllPlansGallery() {
+    const grid = document.getElementById('plans3dGrid');
+    if (!grid || !window.SKYWOOD_3D) return;
+    grid.innerHTML = KITCHEN_ESTIMATOR.layouts
+      .map((l) => {
+        const cfg = { layout: l.id, sqft: l.defaultSqft, finish: state.est.finish, pack: state.est.pack };
+        const d = window.SKYWOOD_3D.computeLayoutData(cfg);
+        const active = state.est.layout === l.id;
+        return `
+          <button type="button" class="plan-3d-card${active ? ' active' : ''}" data-plan-pick="${l.id}">
+            <canvas data-plan-canvas="${l.id}" aria-label="${escapeHtml(l.name)} 3D preview"></canvas>
+            <div class="plan-3d-info">
+              <div class="plan-3d-name">
+                <span>${escapeHtml(l.name)}</span>
+                <span style="font-family:var(--font-body); font-size:10.5px; color:var(--accent);">${l.defaultSqft} ft²</span>
+              </div>
+              <div class="plan-3d-meta">${d.footprintW.toFixed(1)} × ${d.footprintD.toFixed(1)} ft · ${d.totalRunningFt} rft</div>
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+
+    grid.querySelectorAll('[data-plan-canvas]').forEach((cvs) => {
+      const l = KITCHEN_ESTIMATOR.layouts.find((item) => item.id === cvs.dataset.planCanvas);
+      window.SKYWOOD_3D.renderLayoutThumbnail(cvs, {
+        layout: l.id,
+        sqft: l.defaultSqft,
+        finish: state.est.finish,
+        pack: state.est.pack
+      });
+    });
+
+    grid.querySelectorAll('[data-plan-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const picked = KITCHEN_ESTIMATOR.layouts.find((l) => l.id === btn.dataset.planPick);
+        if (!picked) return;
+        state.est.layout = picked.id;
+        state.est.sqft = picked.defaultSqft;
+        document.getElementById('estSqftRange').value = String(picked.defaultSqft);
+        renderEstimator();
+        document.querySelector('.viewer-3d-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    });
+  }
+
+  function renderEstimator() {
   const layoutEl = document.getElementById('estLayouts');
   const finishEl = document.getElementById('estFinishes');
   const packEl = document.getElementById('estPacks');
@@ -779,8 +863,16 @@ function renderEstimator() {
     <div class="est-row"><span>Showroom Visit</span><span>Free Consultation</span></div>
   `;
 
-  const estSummary = `Hello Skywood Interior Solutions, I used your Modular Kitchen Estimator:\n• Layout: ${layout.name} (${state.est.sqft} sq ft)\n• Finish: ${finish.name}\n• Hardware Pack: ${pack.name}\n• Indicative Budget: ${fmtINR(low)} – ${fmtINR(high)}\nPlease arrange a free showroom consultation or site measurement.`;
+  const estSummary = `Hello Skywood Interior Solutions, I used your Modular Kitchen 3D Planner:\n• Layout: ${layout.name} (${state.est.sqft} sq ft)\n• Finish: ${finish.name}\n• Hardware Pack: ${pack.name}\n• Indicative Budget: ${fmtINR(low)} – ${fmtINR(high)}${kitchen3d ? `\n• 3D Model Footprint: ${kitchen3d.getData().footprintW.toFixed(1)} × ${kitchen3d.getData().footprintD.toFixed(1)} ft (${kitchen3d.getData().totalRunningFt} rft)` : ''}\nPlease arrange a free showroom consultation or site measurement.`;
   document.getElementById('estWhatsappBtn').href = `https://wa.me/${BUSINESS.whatsappNumber}?text=${encodeURIComponent(estSummary)}`;
+
+  if (kitchen3d) {
+    kitchen3d.update({ ...state.est });
+  }
+  document.querySelectorAll('[data-3d-finish]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset['3dFinish'] === state.est.finish);
+  });
+  renderAllPlansGallery();
 
   document.getElementById('estSendToContact').onclick = () => {
     document.getElementById('inqType').value = 'Modular Kitchen Consultation';
@@ -800,6 +892,64 @@ function init() {
   renderProducts();
   renderFulfillmentOptions();
   updateCartBadge();
+  const canvas3d = document.getElementById('kitchen3dCanvas');
+  if (canvas3d && window.SKYWOOD_3D) {
+    kitchen3d = window.SKYWOOD_3D.createKitchen3DViewer(canvas3d, render3DSpecs);
+    if (kitchen3d) {
+      kitchen3d.update({ ...state.est });
+      document.querySelectorAll('[data-3d-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-3d-view]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          kitchen3d.setView(btn.dataset['3dView']);
+          const spinBtn = document.getElementById('k3dSpinBtn');
+          if (spinBtn) spinBtn.classList.remove('active');
+        });
+      });
+      const xrayBtn = document.getElementById('k3dXrayBtn');
+      if (xrayBtn) {
+        xrayBtn.addEventListener('click', () => {
+          const on = kitchen3d.toggleXray();
+          xrayBtn.classList.toggle('active', on);
+          showToast(on ? 'Hardware X-Ray on — showing internal units' : 'Solid shutter view restored');
+        });
+      }
+      const lightBtn = document.getElementById('k3dLightBtn');
+      if (lightBtn) {
+        lightBtn.addEventListener('click', () => {
+          const evening = kitchen3d.toggleLighting();
+          lightBtn.classList.toggle('active', evening);
+          lightBtn.textContent = evening ? 'Daylight' : 'Evening LED';
+          showToast(evening ? 'Evening warm LED lighting on' : 'Daylight view restored');
+        });
+      }
+      document.querySelectorAll('[data-3d-finish]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.est.finish = btn.dataset['3dFinish'];
+          renderEstimator();
+          showToast(`Switched finish to ${btn.textContent.trim()}`);
+        });
+      });
+      const spinBtn = document.getElementById('k3dSpinBtn');
+      if (spinBtn) {
+        spinBtn.addEventListener('click', () => {
+          const on = kitchen3d.toggleRotate();
+          spinBtn.classList.toggle('active', on);
+        });
+      }
+      const saveBtn = document.getElementById('k3dSaveBtn');
+      if (saveBtn) {
+        saveBtn.addEventListener('click', () => {
+          const ok = kitchen3d.exportPng();
+          showToast(ok ? 'Saved 3D layout snapshot PNG' : 'Could not export image');
+        });
+      }
+      const zoomInBtn = document.getElementById('k3dZoomIn');
+      if (zoomInBtn) zoomInBtn.addEventListener('click', () => kitchen3d.zoom(-2.5));
+      const zoomOutBtn = document.getElementById('k3dZoomOut');
+      if (zoomOutBtn) zoomOutBtn.addEventListener('click', () => kitchen3d.zoom(2.5));
+    }
+  }
   renderEstimator();
 
   document.getElementById('searchInput').addEventListener('input', (e) => {

@@ -478,11 +478,12 @@ h3 {
 }
 
 .hero-copy h1 {
-  font-size: clamp(36px, 4.7vw, 60px);
-  line-height: 1.06;
+  font-size: clamp(28px, 3.6vw, 44px);
+  line-height: 1.1;
   font-weight: 500;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
   color: var(--ink);
+  max-width: 520px;
 }
 
 .hero-copy h1 em {
@@ -492,11 +493,11 @@ h3 {
 }
 
 .hero-lead {
-  font-size: 16px;
-  line-height: 1.65;
+  font-size: 14.5px;
+  line-height: 1.55;
   color: var(--ink-soft);
-  max-width: 480px;
-  margin: 0 0 28px;
+  max-width: 440px;
+  margin: 0 0 22px;
 }
 
 .hero-cta {
@@ -1032,6 +1033,351 @@ h3 {
 .empty-state p {
   color: var(--ink-soft);
   margin: 0 0 18px;
+}
+
+/* Interactive 3D Kitchen Viewer */
+.viewer-3d-card {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 26px;
+  box-shadow: var(--shadow-sm);
+}
+
+.viewer-3d-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--surface-warm);
+  border-bottom: 1px solid var(--border);
+}
+
+.viewer-3d-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+
+.viewer-3d-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tool-pill {
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  transition: all 0.16s ease;
+}
+
+.tool-pill:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.tool-pill.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.viewer-3d-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(290px, 44vw, 440px);
+  background: #EAE2D5;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#kitchen3dCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+#kitchen3dCanvas:active {
+  cursor: grabbing;
+}
+
+.viewer-3d-swatches {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  z-index: 2;
+}
+
+.swatch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  border-radius: var(--radius-full);
+  background: rgba(250, 247, 242, 0.92);
+  border: 1px solid var(--border-strong);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.16s ease;
+}
+
+.swatch-btn.active {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.swatch-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1px solid rgba(30, 27, 24, 0.25);
+  flex-shrink: 0;
+}
+
+.viewer-3d-hint {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  padding: 5px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(30, 27, 24, 0.72);
+  color: #FAF7F2;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+
+.viewer-3d-zoom {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.viewer-3d-zoom button {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background: rgba(250, 247, 242, 0.94);
+  border: 1px solid var(--border-strong);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewer-3d-zoom button:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.viewer-3d-specs {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.k3d-spec {
+  padding: 13px 14px;
+  border-right: 1px solid var(--border);
+}
+
+.k3d-spec:last-child {
+  border-right: none;
+}
+
+.k3d-spec-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-muted);
+}
+
+.k3d-spec-val {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1020px) {
+  .viewer-3d-specs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .k3d-spec {
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 640px) {
+  .viewer-3d-head {
+    padding: 12px 14px;
+  }
+  .viewer-3d-title {
+    font-size: 16px;
+  }
+  .viewer-3d-tools {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    padding-bottom: 2px;
+  }
+  .viewer-3d-tools::-webkit-scrollbar {
+    display: none;
+  }
+  .tool-pill {
+    flex-shrink: 0;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .viewer-3d-stage {
+    height: 290px;
+  }
+  .viewer-3d-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .viewer-3d-swatches {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+  }
+  .swatch-btn {
+    padding: 4px 8px 4px 5px;
+    font-size: 10.5px;
+  }
+  .viewer-3d-hint {
+    font-size: 10px;
+    left: 10px;
+    bottom: 10px;
+  }
+  .viewer-3d-zoom button {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* 5-Layout 3D Plans Gallery */
+.plans-3d-wrap {
+  margin-bottom: 26px;
+}
+
+.plans-3d-head {
+  margin-bottom: 10px;
+}
+
+.plans-3d-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.plan-3d-card {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  transition: transform 0.2s var(--ease), border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.plan-3d-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-sm);
+}
+
+.plan-3d-card.active {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.plan-3d-card canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 260 / 165;
+  background: #EAE2D5;
+}
+
+.plan-3d-info {
+  padding: 10px 11px 11px;
+}
+
+.plan-3d-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.plan-3d-meta {
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 1020px) {
+  .plans-3d-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .plans-3d-grid {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 10px;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    padding-bottom: 4px;
+  }
+  .plans-3d-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .plan-3d-card {
+    flex: 0 0 184px;
+    scroll-snap-align: start;
+  }
 }
 
 /* Modular Kitchen Estimator */
@@ -2034,12 +2380,12 @@ textarea.field-input {
     padding: 28px 18px 24px;
   }
   .hero-copy h1 {
-    font-size: clamp(30px, 8vw, 42px);
-    margin-bottom: 12px;
+    font-size: clamp(24px, 6.2vw, 32px);
+    margin-bottom: 10px;
   }
   .hero-lead {
-    font-size: 14.5px;
-    margin-bottom: 20px;
+    font-size: 13.5px;
+    margin-bottom: 16px;
   }
   .hero-cta {
     display: grid;
